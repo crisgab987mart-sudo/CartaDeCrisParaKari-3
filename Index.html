@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para Karime 💖</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+    margin:0;
+    padding:0;
+    background:black;
+    overflow:hidden;
+    font-family:'Cormorant Garamond', serif;
+    color:white;
+    transition:background 3s linear;
+}
+
+/* TRANSICIÓN */
+.fadeOut{
+    animation:fadeOut 1s forwards;
+}
+@keyframes fadeOut{
+    to{opacity:0;transform:scale(0.95);}
+}
+
+/* INICIO */
+#inicio{
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    text-align:center;
+    width:90%;
+}
+
+h1{
+    font-family:'Great Vibes', cursive;
+    font-size:52px;
+    text-shadow:0 0 25px rgba(255,77,166,0.8);
+}
+
+.botones{
+    margin-top:30px;
+    display:flex;
+    justify-content:center;
+    gap:20px;
+    flex-wrap:wrap;
+}
+
+button{
+    padding:12px 28px;
+    border:none;
+    border-radius:30px;
+    font-size:18px;
+    cursor:pointer;
+    min-width:180px;
+}
+
+.si{background:#ff4da6;color:white;}
+.no{background:#444;color:white;}
+
+/* CARTA */
+#carta{
+    display:none;
+    position:fixed;
+    top:10vh;
+    left:50%;
+    transform:translateX(-50%) scale(0.9);
+    width:85%;
+    max-width:650px;
+    max-height:80vh;
+    overflow-y:auto;
+    text-align:center;
+    opacity:0;
+    backdrop-filter:blur(6px);
+    transition:1.5s;
+}
+
+#texto{
+    font-size:26px;
+    line-height:1.6;
+    min-height:150px;
+}
+
+#foto{
+    width:260px;
+    margin-top:20px;
+    border-radius:20px;
+    opacity:0;
+    transition:2s;
+}
+
+/* MINI FOTO */
+#miniFoto{
+    position:fixed;
+    width:120px;
+    border-radius:15px;
+    opacity:0;
+    pointer-events:none;
+    z-index:999;
+}
+
+@keyframes miniAnim{
+    0%{transform:scale(0.5) rotate(-10deg);opacity:0;}
+    30%{transform:scale(1.1) rotate(5deg);opacity:1;}
+    100%{transform:scale(1) rotate(0deg);opacity:0;}
+}
+
+/* CORAZONES */
+@keyframes flotar{
+    0%{transform:translateY(0) scale(1);opacity:1;}
+    100%{transform:translateY(-600px) scale(1.3);opacity:0;}
+}
+
+</style>
+</head>
+<body>
+
+<div id="inicio">
+    <h1>Con cariño para Karime 💖</h1>
+    <div class="botones">
+        <button id="btnSi" class="si">Descubrir sorpresa</button>
+        <button id="btnNo" class="no">No</button>
+    </div>
+</div>
+
+<canvas id="canvas" style="display:none;"></canvas>
+
+<div id="carta">
+    <div id="texto"></div>
+    <img id="foto" src="foto.PNG">
+</div>
+
+<img id="miniFoto" src="foto.PNG">
+
+<audio id="buh" src="buh.mp3"></audio>
+<audio id="musica" src="sorpresa.mp3"></audio>
+
+<script>
+
+/* FONDO ESPACIAL */
+
+const fondo=document.createElement("canvas");
+document.body.appendChild(fondo);
+fondo.style.position="fixed";
+fondo.style.top=0;
+fondo.style.left=0;
+fondo.style.zIndex="-1";
+
+const ctxFondo=fondo.getContext("2d");
+
+function resize(){
+    fondo.width=window.innerWidth;
+    fondo.height=window.innerHeight;
+}
+resize();
+window.addEventListener("resize",resize);
+
+let estrellas=[];
+for(let i=0;i<250;i++){
+    estrellas.push({
+        x:Math.random()*fondo.width,
+        y:Math.random()*fondo.height,
+        size:Math.random()*2.5,
+        speed:Math.random()*0.3+0.05
+    });
+}
+
+function animarFondo(){
+    ctxFondo.clearRect(0,0,fondo.width,fondo.height);
+    ctxFondo.fillStyle="white";
+    estrellas.forEach(e=>{
+        e.y+=e.speed;
+        if(e.y>fondo.height){
+            e.y=0;
+            e.x=Math.random()*fondo.width;
+        }
+        ctxFondo.beginPath();
+        ctxFondo.arc(e.x,e.y,e.size,0,Math.PI*2);
+        ctxFondo.fill();
+    });
+    requestAnimationFrame(animarFondo);
+}
+animarFondo();
+
+/* CONSTELACIÓN */
+
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+
+function iniciarConstelacion(){
+    canvas.style.display="block";
+    canvas.width=window.innerWidth;
+    canvas.height=window.innerHeight;
+
+    let puntos=[
+        {x:300,y:200},{x:250,y:300},{x:300,y:250},{x:350,y:300},
+        {x:500,y:200},{x:450,y:300},{x:520,y:250}
+    ];
+
+    let alpha=0;
+    function dibujar(){
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        ctx.fillStyle="white";
+        puntos.forEach(p=>{
+            ctx.beginPath();
+            ctx.arc(p.x,p.y,4+Math.sin(alpha)*2,0,Math.PI*2);
+            ctx.fill();
+        });
+
+        ctx.strokeStyle="white";
+        ctx.lineWidth=1;
+        ctx.beginPath();
+        ctx.moveTo(300,200);
+        ctx.lineTo(250,300);
+        ctx.lineTo(300,250);
+        ctx.lineTo(350,300);
+        ctx.moveTo(500,200);
+        ctx.lineTo(450,300);
+        ctx.lineTo(520,250);
+        ctx.stroke();
+
+        alpha+=0.05;
+        requestAnimationFrame(dibujar);
+    }
+    dibujar();
+
+    setTimeout(estrellaFugaz,1500);
+    setTimeout(mostrarCarta,4000);
+}
+
+/* ESTRELLA FUGAZ REAL */
+
+function estrellaFugaz(){
+    let x=0;
+    let y=100;
+    let trail=[];
+
+    function anim(){
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+
+        trail.push({x:x,y:y});
+        if(trail.length>20) trail.shift();
+
+        for(let i=0;i<trail.length;i++){
+            ctx.beginPath();
+            ctx.strokeStyle="rgba(255,255,255,"+(i/trail.length)+")";
+            ctx.lineWidth=2;
+            ctx.moveTo(trail[i].x,trail[i].y);
+            if(trail[i+1])
+                ctx.lineTo(trail[i+1].x,trail[i+1].y);
+            ctx.stroke();
+        }
+
+        x+=15;
+        y+=5;
+
+        if(x<canvas.width) requestAnimationFrame(anim);
+    }
+    anim();
+}
+
+/* CARTA */
+
+function mostrarCarta(){
+    document.getElementById("carta").style.display="block";
+    setTimeout(()=>{
+        document.getElementById("carta").style.opacity=1;
+        document.getElementById("carta").style.transform="translateX(-50%) scale(1)";
+        escribirTexto();
+    },100);
+}
+
+const mensaje="Karime, desde que llegaste a mi vida todo brilla diferente... 💖";
+
+function escribirTexto(){
+    let i=0;
+    const texto=document.getElementById("texto");
+    function escribir(){
+        if(i<mensaje.length){
+            texto.innerHTML+=mensaje.charAt(i);
+            i++;
+            setTimeout(escribir,40);
+        }else{
+            document.getElementById("foto").style.opacity=1;
+            lanzarCorazones();
+        }
+    }
+    escribir();
+}
+
+/* CORAZONES */
+
+function lanzarCorazones(){
+    for(let i=0;i<25;i++){
+        let corazon=document.createElement("div");
+        corazon.innerHTML="💖";
+        corazon.style.position="fixed";
+        corazon.style.left=Math.random()*window.innerWidth+"px";
+        corazon.style.top=window.innerHeight+"px";
+        corazon.style.fontSize="24px";
+        corazon.style.animation="flotar 4s linear forwards";
+        document.body.appendChild(corazon);
+        setTimeout(()=>corazon.remove(),4000);
+    }
+}
+
+/* BOTONES */
+
+const btnSi=document.getElementById("btnSi");
+const btnNo=document.getElementById("btnNo");
+let bloqueado=false;
+
+btnSi.addEventListener("click",function(){
+    if(bloqueado) return;
+    bloqueado=true;
+    btnNo.style.pointerEvents="none";
+    document.getElementById("musica").play().catch(()=>{});
+    document.getElementById("inicio").classList.add("fadeOut");
+    setTimeout(iniciarConstelacion,1000);
+});
+
+btnNo.addEventListener("click",moverNo);
+btnNo.addEventListener("touchstart",function(e){
+    e.preventDefault();
+    moverNo();
+});
+
+function moverNo(){
+    if(bloqueado) return;
+
+    const margen=20;
+    const maxX=window.innerWidth-btnNo.offsetWidth-margen;
+    const maxY=window.innerHeight-btnNo.offsetHeight-margen;
+
+    btnNo.style.position="fixed";
+    btnNo.style.left=Math.random()*maxX+"px";
+    btnNo.style.top=Math.random()*maxY+"px";
+
+    document.getElementById("buh").play().catch(()=>{});
+
+    const mini=document.getElementById("miniFoto");
+    mini.style.left=Math.random()*(window.innerWidth-140)+"px";
+    mini.style.top=Math.random()*(window.innerHeight-140)+"px";
+    mini.style.animation="miniAnim 2s ease forwards";
+
+    setTimeout(()=>{
+        mini.style.animation="";
+    },2000);
+}
+
+</script>
+</body>
+</html>
